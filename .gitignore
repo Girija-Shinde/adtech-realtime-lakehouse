@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+airflow/logs/
+
+# Generated data and runtime files
+data/generated/
+spark-warehouse/
+checkpoints/
+tmp/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Operating system
+.DS_Store
+Thumbs.db
