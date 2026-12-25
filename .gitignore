@@ -48,3 +48,6 @@ dbt/dbt_packages/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# AGENTS
+AGENTS.md
