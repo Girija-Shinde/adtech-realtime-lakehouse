@@ -70,7 +70,7 @@ CREATE INDEX IF NOT EXISTS idx_campaign_budgets_updated_at ON campaign_budgets (
 CREATE INDEX IF NOT EXISTS idx_campaign_budgets_campaign   ON campaign_budgets (campaign_id);
 
 -- Auto-bump updated_at on every UPDATE so watermark extraction never misses changes
-CREATE OR REPLACE FUNCTION ()
+CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
     NEW.updated_at = NOW();
