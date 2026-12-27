@@ -1,4 +1,4 @@
-"""Seed the local PostgreSQL database with AdTech reference data.
+"""Seed the local PostgreSQL database with sample AdTech data.
 
 Usage:
     uv run python ingestion/seed_postgres.py
@@ -95,11 +95,10 @@ TABLE_COLUMNS: dict[str, tuple[str, list[str]]] = {
 
 
 def generate_seed_data(seed: int = SEED) -> dict[str, list[dict[str, Any]]]:
-    """Generate reference data matching docs/data_model.md.
+    """Generate seed data for all tables.
 
-    Row counts:
-        advertisers: 8, publishers: 12, campaigns: 20,
-        ad_creatives: 40, campaign_budgets: 20
+    Counts: 8 advertisers, 12 publishers, 20 campaigns,
+            40 ad creatives, and 20 campaign budgets.
     """
     rng = random.Random(seed)
     fake = Faker()
@@ -206,7 +205,7 @@ def generate_new_campaigns_batch(
     advertiser_ids: list[str],
     seed: int = SEED + 1,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Generate 2 new campaigns (cmp_021, cmp_022) with creatives and budgets."""
+    """Generate 2 new campaigns (cmp_021, cmp_022) with their ads and budgets."""
     if not advertiser_ids:
         raise ValueError("advertiser_ids must not be empty")
 
@@ -274,7 +273,7 @@ def generate_new_campaigns_batch(
 
 
 def get_db_config() -> dict[str, Any]:
-    """Load PostgreSQL connection settings from environment variables (.env)."""
+    """Load PostgreSQL connection settings from .env."""
     load_dotenv()
     required = ["POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD"]
     missing = [key for key in required if not os.getenv(key)]
@@ -312,7 +311,7 @@ def seed_database(
     conn: psycopg2.extensions.connection,
     data: dict[str, list[dict[str, Any]]],
 ) -> dict[str, int]:
-    """Idempotently insert all 5 reference tables inside a single transaction."""
+    """Seed the database with the provided data, returning a summary of inserted row counts."""
     insert_order = [
         "advertisers",
         "publishers",
@@ -332,15 +331,15 @@ def simulate_updates(
     conn: psycopg2.extensions.connection,
     seed: int = SEED + 1,
 ) -> dict[str, int]:
-    """Simulate OLTP changes to test incremental watermark extraction and SCD Type 2.
+    """Simulate updates to the database.
 
-    Updates 3 budgets, pauses 1 active campaign, deactivates 1 active publisher,
-    and inserts 2 new campaigns (cmp_021, cmp_022) with creatives and budgets.
+    Raises 3 budgets, pauses 1 campaign, deactivates 1 publisher,
+    and adds cmp_021 and cmp_022 with their ads and budgets.
     """
     summary: dict[str, int] = {}
     with conn:
         with conn.cursor() as cur:
-            # 1. Update 3 campaign budgets (trigger automatically bumps updated_at)
+            # 1.  Update 3 campaign budgets (the database trigger updates updated_at)
             cur.execute(
                 """
                 UPDATE campaign_budgets
@@ -383,7 +382,7 @@ def simulate_updates(
             )
             summary["publishers_deactivated"] = cur.rowcount
 
-            # 4. Insert 2 new campaigns with creatives and budgets
+            # 4. Add 2 new campaigns along with their ads and budgets
             cur.execute("SELECT advertiser_id FROM advertisers ORDER BY advertiser_id")
             advertiser_ids = [row[0] for row in cur.fetchall()]
             new_batch = generate_new_campaigns_batch(advertiser_ids, seed=seed)
@@ -400,7 +399,7 @@ def simulate_updates(
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Read command-line flags like --simulate-updates and --seed."""
     parser = argparse.ArgumentParser(
         description="Seed PostgreSQL with AdTech reference data."
     )
