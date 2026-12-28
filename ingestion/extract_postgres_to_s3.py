@@ -196,7 +196,7 @@ def get_aws_config() -> dict[str, str | None]:
 
     return {
         "bucket": bucket,
-        "region": os.getenv("AWS_REGION", "us-east-1"),
+        "region": os.getenv("AWS_REGION", "ap-southeast-2"),
         "profile": os.getenv("AWS_PROFILE") or None,
     }
 
