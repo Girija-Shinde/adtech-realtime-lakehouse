@@ -7,6 +7,7 @@ dependencies = [
     "faker>=40.83.0",
     "psycopg2-binary>=2.9.13",
     "pyarrow>=27.0.0",
+    "pyspark==3.5.3",
     "python-dotenv>=1.2.5",
 ]
 
